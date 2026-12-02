@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_macros.html" import post_btn, dots %}
+{% block title %}Topics · Admin{% endblock %}
+{% block content %}
+<div class="hero"><h1>Topics &amp; prerequisites</h1><a class="btn" href="{{ url_for('admin.topic_form') }}">Add topic</a></div>
+<div class="card tablewrap"><table><tr><th>#</th><th>Topic</th><th>Level</th><th>Prerequisites</th><th></th></tr>
+{% for t in topics %}<tr><td>{{ t.position }}</td><td>{{ t.name }}</td><td>{{ dots(t.difficulty) }}</td><td>{{ t.prereqs|map(attribute='name')|join(', ') or '–' }}</td>
+<td><a class="btn sm ghost" href="{{ url_for('admin.topic_form', tid=t.id) }}">Edit</a> {{ post_btn(url_for('admin.delete_topic', tid=t.id), 'Delete', 'btn sm danger', 'Delete topic with its materials, questions and student progress?') }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

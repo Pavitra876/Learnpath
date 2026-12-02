@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_macros.html" import post_btn %}
+{% block title %}Quizzes · Admin{% endblock %}
+{% block content %}
+<h1>Quiz questions</h1><p class="muted">Each topic's quiz is made of its questions. Diagnostic questions are also used in the diagnostic quiz.</p>
+{% for t in topics %}<div class="card" id="t{{ t.id }}"><div class="hero" style="margin:0"><h2>{{ t.name }} <span class="chip">{{ t.questions|length }} questions</span></h2>
+<a class="btn sm" href="{{ url_for('admin.question_form', tid=t.id) }}">Add question</a></div>
+<table>{% for q in t.questions %}<tr><td>{{ q.text }}<span class="chip">level {{ q.difficulty or 2 }}</span> {% if q.is_diagnostic %} <span class="chip">diagnostic</span>{% endif %}<div class="small muted">Answer: {{ q.options[q.answer] }}</div></td>
+<td style="white-space:nowrap"><a class="btn sm ghost" href="{{ url_for('admin.question_form', qid=q.id) }}">Edit</a> {{ post_btn(url_for('admin.delete_question', qid=q.id), 'Delete', 'btn sm danger', 'Delete this question?') }}</td></tr>{% endfor %}</table></div>{% endfor %}
+{% endblock %}

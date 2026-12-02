@@ -1,0 +1,11 @@
+Flask>=3.0
+Flask-SQLAlchemy>=3.1
+Flask-Login>=0.6.3
+Flask-WTF>=1.2
+numpy>=1.26
+scikit-learn>=1.4
+# Deep learning (LSTM). If TensorFlow is not installed the app falls back to a
+# lightweight Markov sequence model so everything else still runs.
+tensorflow>=2.16
+# Optional, for PostgreSQL:  psycopg2-binary>=2.9
+# Optional, for production:  gunicorn>=22.0

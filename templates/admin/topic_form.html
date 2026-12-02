@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Topic · Admin{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if t.id else 'New' }} topic</h1>
+<form class="card form" method="post">{{ csrf() }}
+<label for="name">Name</label><input id="name" name="name" value="{{ t.name or '' }}" required>
+<label for="description">Description</label><textarea id="description" name="description" rows="3">{{ t.description or '' }}</textarea>
+<label for="difficulty">Difficulty (1-3)</label><input id="difficulty" name="difficulty" type="number" min="1" max="3" value="{{ t.difficulty or 1 }}">
+<label for="position">Curriculum position</label><input id="position" name="position" type="number" value="{{ t.position or 0 }}">
+<label for="prereqs">Prerequisites (hold Ctrl/Cmd to select several)</label>
+<select id="prereqs" name="prereqs" multiple size="8">{% for o in others %}<option value="{{ o.id }}" {{ 'selected' if o in t.prereqs }}>{{ o.name }}</option>{% endfor %}</select>
+<p style="margin-top:1rem"><button class="btn">Save topic</button> <a href="{{ url_for('admin.topics') }}">Cancel</a></p></form>
+{% endblock %}

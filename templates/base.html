@@ -1,0 +1,28 @@
+{% from "_macros.html" import csrf %}
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}LearnPath{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head><body>
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="{{ url_for('index') }}">LearnPath</a>
+  {% if current_user.is_authenticated %}
+    {% if current_user.is_admin %}
+      <a href="{{ url_for('admin.dashboard') }}">Overview</a><a href="{{ url_for('admin.students') }}">Students</a>
+      <a href="{{ url_for('admin.topics') }}">Topics</a><a href="{{ url_for('admin.materials') }}">Materials</a><a href="{{ url_for('admin.quizzes') }}">Quizzes</a>
+    {% else %}
+      <a href="{{ url_for('student.dashboard') }}">Dashboard</a><a href="{{ url_for('student.roadmap_page') }}">Roadmap</a>
+      <a href="{{ url_for('student.materials') }}">Materials</a><a href="{{ url_for('student.progress') }}">Progress</a>
+    {% endif %}
+    <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="linkbtn">Log out ({{ current_user.name }})</button></form>
+  {% endif %}
+</nav>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}" role="status">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body></html>

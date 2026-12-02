@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import chip, post_btn, bar %}
+{% block title %}{{ u.name }} · Admin{% endblock %}
+{% block content %}
+<div class="hero"><div><h1>{{ u.name }}</h1><p class="muted">{{ u.email }} · goal: {{ u.goal.name if u.goal else '–' }}</p></div>
+<div>{{ post_btn(url_for('admin.reset_student', uid=u.id), 'Reset progress', 'btn sm ghost', 'Reset all progress for this student?') }}
+{{ post_btn(url_for('admin.delete_student', uid=u.id), 'Delete', 'btn sm danger', 'Delete this student permanently?') }}</div></div>
+<div class="grid g4" style="margin-bottom:1rem">
+<div class="card stat"><b>{{ prof.quizzes_taken }}</b><span>quizzes</span></div><div class="card stat"><b>{{ prof.avg_score|pct }}</b><span>average</span></div>
+<div class="card stat"><b>{{ (prof.total_min/60)|round(1) }} h</b><span>time spent</span></div><div class="card stat"><b>{{ n_done }}/{{ rows|length }}</b><span>roadmap done</span></div></div>
+<div class="grid g2"><div class="card tablewrap"><h2>Roadmap</h2><table>{% for r in rows %}<tr><td>{{ r.topic.name }}</td><td>{{ chip(r.status) }}</td><td class="small muted">{{ r.reason }}</td></tr>{% else %}<tr><td class="muted">No roadmap yet.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Weak topics</h2>{% for w in prof.weak %}<div class="small">{{ w.topic.name }} {{ w.mastery|pct }}</div>{{ bar(w.mastery, 'weak') }}{% else %}<p class="muted">None.</p>{% endfor %}
+<h2 style="margin-top:1rem">Strong topics</h2>{% for s in prof.strong %}<div class="small">{{ s.topic.name }} {{ s.mastery|pct }}</div>{{ bar(s.mastery, 'strong') }}{% else %}<p class="muted">None.</p>{% endfor %}</div></div>
+{% endblock %}

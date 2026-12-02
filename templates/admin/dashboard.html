@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import post_btn %}
+{% block title %}Admin · LearnPath{% endblock %}
+{% block content %}
+<h1>Administration</h1>
+<div class="grid g3" style="margin-bottom:1rem">
+{% for k, v in counts.items() %}<div class="card stat"><b>{{ v }}</b><span>{{ k }}</span></div>{% endfor %}</div>
+<div class="card"><h2>Recommendation model</h2>
+{% if model %}<p>Type: <b>{{ model.kind|upper }}</b> · trained {{ model.info.trained_at }} on {{ model.info.n_windows }} windows from {{ model.info.n_sequences }} students.
+{% if model.info.final %}Validation top-5 accuracy: {{ (model.info.final.val_top5 * 100)|round(1) }}%.{% endif %}</p>
+{% else %}<p class="muted">No model trained yet.</p>{% endif %}
+{{ post_btn(url_for('admin.train'), 'Retrain model', 'btn sm') }}
+{{ post_btn(url_for('admin.run_eval'), 'Run evaluation', 'btn sm ghost') }}
+<p class="small muted">Retrain after adding materials or when many new students have activity. Evaluation can take a minute.</p></div>
+{% if ev %}<div class="card"><h2>Model comparison (K={{ ev.k }}, {{ ev.students }} students)</h2>
+<div class="tablewrap"><table><tr><th>Model</th><th>Precision@{{ ev.k }}</th><th>Recall@{{ ev.k }}</th><th>NDCG@{{ ev.k }}</th></tr>
+{% for r in ev.rows %}<tr><td>{{ r.model }}</td><td>{{ '%.3f' % r['precision@' ~ ev.k] }}</td><td>{{ '%.3f' % r['recall@' ~ ev.k] }}</td><td>{{ '%.3f' % r['ndcg@' ~ ev.k] }}</td></tr>{% endfor %}</table></div></div>{% endif %}
+{% endblock %}

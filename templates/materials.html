@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import dots %}
+{% block title %}Materials · LearnPath{% endblock %}
+{% block content %}
+<h1>Learning materials</h1>
+<form method="get" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
+<select name="topic" aria-label="Topic"><option value="">All topics</option>{% for t in topics %}<option value="{{ t.id }}" {{ 'selected' if t.id == tid }}>{{ t.name }}</option>{% endfor %}</select>
+<select name="kind" aria-label="Type"><option value="">All types</option>{% for k in ['video','notes','exercise','quiz'] %}<option {{ 'selected' if k == kind }}>{{ k }}</option>{% endfor %}</select>
+<button class="btn sm">Filter</button></form>
+<div class="card tablewrap"><table><tr><th>Title</th><th>Topic</th><th>Type</th><th>Level</th><th>Time</th><th>Status</th></tr>
+{% for m in mats %}<tr><td><a href="{{ url_for('student.material', mid=m.id) }}">{{ m.title }}</a></td><td>{{ m.topic.name }}</td><td>{{ m.kind }}</td>
+<td>{{ dots(m.difficulty) }}</td><td>{{ m.duration_min }} min</td><td>{{ 'Done' if m.id in done else '' }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No materials match these filters.</td></tr>{% endfor %}</table></div>
+{% endblock %}

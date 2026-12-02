@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Diagnostic quiz · LearnPath{% endblock %}
+{% block content %}
+<h1>Diagnostic quiz</h1>
+<p class="muted">Answer what you can; guessing is fine. Topics you already know are skipped, partial knowledge becomes revision.</p>
+<form method="post">{{ csrf() }}<input type="hidden" name="time_spent" value="0">
+{% for topic, qs in groups %}<div class="card"><h2>{{ topic.name }}</h2>
+{% for q in qs %}<div class="q"><b>{{ q.text }}</b>
+{% for o in q.options %}<label class="opt"><input type="radio" name="q{{ q.id }}" value="{{ loop.index0 }}"> {{ o }}</label>{% endfor %}</div>{% endfor %}</div>{% endfor %}
+<button class="btn">Build my roadmap</button></form>
+{% endblock %}

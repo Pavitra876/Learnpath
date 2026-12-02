@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Log in · LearnPath{% endblock %}
+{% block content %}
+<div class="center card"><h1>Log in</h1>
+<form method="post">{{ csrf() }}
+<label for="email">Email</label><input id="email" name="email" type="email" required autofocus>
+<label for="password">Password</label><input id="password" name="password" type="password" required>
+<p style="margin-top:1rem"><button class="btn">Log in</button></p></form>
+<p class="small muted">New here? <a href="{{ url_for('auth.register') }}">Create a student account</a>.<br>
+Demo: student@demo.com / student123 · admin@demo.com / admin123</p></div>
+{% endblock %}

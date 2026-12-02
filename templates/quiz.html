@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Quiz · {{ topic.name }}{% endblock %}
+{% block content %}
+<h1>Quiz: {{ topic.name }}</h1>
+<p class="muted">Adapted to your level ({{ tag }}). Questions you missed before come back first.</p>
+<form method="post">{{ csrf() }}<input type="hidden" name="time_spent" value="0">
+<div class="card">{% for q in qs %}<div class="q"><input type="hidden" name="qid" value="{{ q.id }}"><b>{{ loop.index }}. {{ q.text }}</b>
+{% for o in q.options %}<label class="opt"><input type="radio" name="q{{ q.id }}" value="{{ loop.index0 }}"> {{ o }}</label>{% endfor %}</div>{% endfor %}</div>
+<button class="btn">Submit answers</button></form>
+{% endblock %}

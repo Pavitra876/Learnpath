@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_macros.html" import chip, bar, csrf %}
+{% block title %}Roadmap · LearnPath{% endblock %}
+{% block content %}
+<div class="hero"><div><h1>Your learning roadmap</h1>
+<p class="muted">{{ n_done }} of {{ rows|length }} topics completed. Statuses update after every quiz.</p></div>
+<form method="post" action="{{ url_for('student.set_goal') }}" style="display:flex;gap:.5rem;align-items:center">{{ csrf() }}
+<select name="goal" aria-label="Goal">{% for t in topics %}<option value="{{ t.id }}" {{ 'selected' if t.id == current_user.goal_topic_id }}>{{ t.name }}</option>{% endfor %}</select>
+<button class="btn ghost sm">Change goal</button></form></div>
+{% if not rows %}<div class="card"><p>No roadmap yet.</p><a class="btn" href="{{ url_for('student.diagnostic') }}">Take the diagnostic quiz</a></div>{% endif %}
+<ol class="trail">
+{% for r in rows %}
+<li class="node n-{{ r.status }} {{ 'done' if r.status == 'completed' }}" id="t{{ r.topic.id }}"><span class="dot"></span>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+  <h3>{{ r.topic.name }} {{ chip(r.status) }}</h3>
+  <span class="small muted">{{ r.mats_done }}/{{ r.mats_total }} materials{% if r.mastery is not none %} · mastery {{ r.mastery|pct }}{% endif %}</span></div>
+  <p class="small muted" style="margin:0">{{ r.reason }}</p>
+  {% if r.prereqs %}<p class="small" style="margin:.2rem 0">Needs: {{ r.prereqs|join(', ') }}</p>{% endif %}
+  {% if r.status != 'locked' and r.status != 'completed' %}<p style="margin:.5rem 0 0"><a class="btn sm" href="{{ url_for('student.topic_pack', tid=r.topic.id) }}">Study</a>
+  <a class="btn sm ghost" href="{{ url_for('student.quiz', topic_id=r.topic.id) }}">Take quiz</a></p>
+  {% elif r.status == 'completed' %}<p style="margin:.5rem 0 0"><a class="small" href="{{ url_for('student.quiz', topic_id=r.topic.id) }}">Retake quiz</a></p>{% endif %}
+</div></li>
+{% endfor %}</ol>
+{% endblock %}

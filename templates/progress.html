@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_macros.html" import bar %}
+{% block title %}Progress · LearnPath{% endblock %}
+{% block content %}
+<h1>Progress by topic</h1>
+<div class="card tablewrap"><table><tr><th>Topic</th><th>Mastery</th><th>Last score</th><th>Attempts</th><th>Time spent</th></tr>
+{% for t in topics %}{% set s = prof.stats.get(t.id) %}<tr><td>{{ t.name }}</td>
+<td style="min-width:140px">{% if s and s.mastery is not none %}{{ s.mastery|pct }}{{ bar(s.mastery, 'weak' if s.mastery < config.WEAK_BELOW else ('strong' if s.mastery >= config.STRONG_ABOVE else '')) }}{% else %}<span class="muted">Not assessed</span>{% endif %}</td>
+<td>{{ s.last_score|pct if s else '–' }}</td><td>{{ s.attempts if s else 0 }}</td><td>{{ (s.time_min|round|int ~ ' min') if s else '–' }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Learning history</h2>
+{% for h in prof.history %}<div class="rec" style="grid-template-columns:1fr auto"><div>{{ h.title }}<div class="small muted">{{ h.detail }}</div></div><span class="small muted">{{ h.at.strftime('%d %b %Y') }}</span></div>{% else %}<p class="muted">No activity yet.</p>{% endfor %}</div>
+{% endblock %}

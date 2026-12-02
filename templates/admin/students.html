@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Students · Admin{% endblock %}
+{% block content %}
+<h1>Students</h1>
+<div class="card tablewrap"><table><tr><th>Name</th><th>Email</th><th>Goal</th><th>Roadmap</th><th>Joined</th></tr>
+{% for u in users %}<tr><td><a href="{{ url_for('admin.student', uid=u.id) }}">{{ u.name }}</a></td><td>{{ u.email }}</td><td>{{ u.goal.name if u.goal else '–' }}</td>
+<td>{{ 'Built' if u.diagnostic_done else 'Pending' }}</td><td>{{ u.created_at.strftime('%d %b %Y') }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

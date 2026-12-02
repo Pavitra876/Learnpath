@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}Question · Admin{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if q.id else 'New' }} question · {{ topic.name }}</h1>
+<form class="card form" method="post">{{ csrf() }}
+<label for="text">Question</label><textarea id="text" name="text" rows="2" required>{{ q.text or '' }}</textarea>
+{% for o in q.options %}<label for="o{{ loop.index0 }}">Option {{ loop.index }}</label><input id="o{{ loop.index0 }}" name="options" value="{{ o }}">{% endfor %}
+<label for="answer">Correct option number</label><select id="answer" name="answer">{% for i in range(q.options|length) %}<option value="{{ i }}" {{ 'selected' if i == q.answer }}>{{ i + 1 }}</option>{% endfor %}</select>
+<label for="difficulty">Difficulty (1 easy - 3 hard)</label><input id="difficulty" name="difficulty" type="number" min="1" max="3" value="{{ q.difficulty or 2 }}">
+<label><input type="checkbox" name="is_diagnostic" {{ 'checked' if q.is_diagnostic }}> Use in the diagnostic quiz</label>
+<p style="margin-top:1rem"><button class="btn">Save question</button> <a href="{{ url_for('admin.quizzes') }}">Cancel</a></p></form>
+{% endblock %}

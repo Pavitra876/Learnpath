@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_macros.html" import post_btn, dots %}
+{% block title %}Materials · Admin{% endblock %}
+{% block content %}
+<div class="hero"><h1>Learning materials</h1><a class="btn" href="{{ url_for('admin.material_form') }}">Add material</a></div>
+<div class="card tablewrap"><table><tr><th>Title</th><th>Topic</th><th>Type</th><th>Level</th><th>Min</th><th></th></tr>
+{% for m in mats %}<tr><td>{{ m.title }}</td><td>{{ m.topic.name }}</td><td>{{ m.kind }}</td><td>{{ dots(m.difficulty) }}</td><td>{{ m.duration_min }}</td>
+<td><a class="btn sm ghost" href="{{ url_for('admin.material_form', mid=m.id) }}">Edit</a> {{ post_btn(url_for('admin.delete_material', mid=m.id), 'Delete', 'btn sm danger', 'Delete this material?') }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import chip %}
+{% block title %}Result · {{ topic.name }}{% endblock %}
+{% block content %}
+<h1>{{ topic.name }}: {{ score|round|int }}%</h1>
+<p>{{ right }} of {{ results|length }} correct.
+{% if change %}Topic status: {{ chip(change[0]) }} → {{ chip(change[1]) }}{% endif %}</p>
+<div class="card">{% for r in results %}<div class="q"><b>{{ r.q.text }}</b>
+<div class="{{ 'ok' if r.ok else 'bad' }}">{{ 'Correct' if r.ok else 'Incorrect' }}{% if not r.ok %}: you answered {{ r.q.options[r.chosen] if r.chosen is not none else 'nothing' }}{% endif %}</div>
+{% if not r.ok %}<div class="small">Correct answer: {{ r.q.options[r.q.answer] }}</div>{% endif %}</div>{% endfor %}</div>
+{% if recs %}<div class="card"><h2>What to do next</h2>{% for r in recs %}<div class="rec"><span class="rank">{{ loop.index }}</span>
+<div><a href="{{ url_for('student.material', mid=r.id) }}"><b>{{ r.title }}</b></a><div class="small muted">{{ r.reason }}</div></div><span></span></div>{% endfor %}</div>{% endif %}
+<a class="btn" href="{{ url_for('student.dashboard') }}">Back to dashboard</a> <a class="btn ghost" href="{{ url_for('student.roadmap_page') }}">View roadmap</a>
+{% endblock %}

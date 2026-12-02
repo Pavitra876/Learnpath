@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, dots %}
+{% block title %}{{ m.title }} · LearnPath{% endblock %}
+{% block content %}
+<div class="card"><h1>{{ m.title }}</h1>
+<p class="muted">{{ m.topic.name }} · {{ m.kind }} · {{ m.duration_min }} min · {{ dots(m.difficulty) }}</p>
+<p>{{ m.description }}</p>
+{% if m.url %}<p><a class="btn ghost" href="{{ m.url }}" target="_blank" rel="noopener">Open resource</a></p>{% endif %}
+{% if done %}<p class="ok">Completed on {{ done.created_at.strftime('%d %b %Y') }}.</p>
+{% elif m.kind == 'quiz' %}<a class="btn" href="{{ url_for('student.quiz', topic_id=m.topic_id) }}">Take the quiz</a>
+{% else %}<form method="post" action="{{ url_for('student.complete_material', mid=m.id) }}">{{ csrf() }}<input type="hidden" name="time_spent" value="0"><button class="btn">Mark as complete</button></form>
+<p class="small muted">Time on this page is recorded as study time.</p>{% endif %}</div>
+{% endblock %}

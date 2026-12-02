@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_macros.html" import chip, dots %}
+{% block title %}{{ topic.name }} · Study plan{% endblock %}
+{% block content %}
+<div class="hero"><div><h1>{{ topic.name }} {% if status %}{{ chip(status) }}{% endif %}</h1>
+<p class="muted">{{ topic.description }}</p></div></div>
+<div class="card"><h2>Your level: {{ tag|capitalize }}</h2><p>{{ why }}</p>
+<p class="small muted">Other students may see different videos, notes and exercises for this topic. Items are ordered by the material types you complete most.</p></div>
+<ol class="trail">
+{% for m, done in items %}
+<li class="node n-{{ 'completed' if done else 'available' }} {{ 'done' if done }}"><span class="dot"></span>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap"><h3>{{ m.title }}</h3>
+<span><span class="chip">{{ m.kind }}</span> <span class="chip">{{ m.duration_min }} min</span> {{ dots(m.difficulty) }}</span></div>
+<p class="small muted" style="margin:0">{{ m.description }}</p>
+<p style="margin:.5rem 0 0"><a class="btn sm {{ 'ghost' if done }}" href="{{ url_for('student.material', mid=m.id) }}">{{ 'Review' if done else 'Start' }}</a></p></div></li>
+{% endfor %}
+{% if quiz %}<li class="node n-{{ 'completed' if quiz_done else 'available' }}"><span class="dot"></span>
+<div class="card"><h3>Adaptive quiz</h3><p class="small muted" style="margin:0">Questions are matched to your level, and questions you missed before come back first.</p>
+<p style="margin:.5rem 0 0"><a class="btn sm" href="{{ url_for('student.quiz', topic_id=topic.id) }}">{{ 'Retake quiz' if quiz_done else 'Take quiz' }}</a></p></div></li>{% endif %}
+</ol>
+<p class="small"><a href="{{ url_for('student.materials', topic=topic.id) }}">See every material for this topic</a> · <a href="{{ url_for('student.roadmap_page') }}">Back to roadmap</a></p>
+{% endblock %}

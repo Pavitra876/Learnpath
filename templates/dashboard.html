@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% from "_macros.html" import chip, dots, bar %}
+{% block title %}Dashboard · LearnPath{% endblock %}
+{% block content %}
+<div class="hero"><div><h1>Hi {{ current_user.name.split()[0] }}</h1>
+<p class="muted">{% if current_user.goal %}Your goal: <b>{{ current_user.goal.name }}</b>{% else %}Choose a goal to get started.{% endif %}</p></div></div>
+
+{% if not current_user.diagnostic_done %}
+<div class="card"><h2>Build your roadmap</h2>
+<p>A short diagnostic quiz finds what you already know, skips it, and fills in the gaps.</p>
+{% if current_user.goal %}<a class="btn" href="{{ url_for('student.diagnostic') }}">Start diagnostic quiz</a>{% endif %}
+<form method="post" action="{{ url_for('student.set_goal') }}" style="margin-top:1rem;max-width:360px">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="goal">Change goal</label>
+<select id="goal" name="goal">{% for t in topics %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select>
+<p><button class="btn ghost sm">Set goal</button></p></form></div>
+{% else %}
+<div class="card">
+  <div class="hero" style="margin:0"><div>
+    {% if nxt %}<h2>Next: {{ nxt.topic.name }} {{ chip(nxt.status) }}</h2><p class="muted">{{ nxt.reason }}</p>
+    {% else %}<h2>Roadmap complete</h2><p class="muted">You have completed every topic for your goal.</p>{% endif %}</div>
+    {% if nxt %}<div><a class="btn" href="{{ url_for('student.topic_pack', tid=nxt.topic_id) }}">My study plan</a>
+    <a class="btn ghost" href="{{ url_for('student.quiz', topic_id=nxt.topic_id) }}">Take quiz</a></div>{% endif %}</div>
+  <div class="mini" aria-label="Roadmap progress">{% for r in rows %}<a class="m-{{ r.status }}" href="{{ url_for('student.roadmap_page') }}#t{{ r.topic.id }}" title="{{ r.topic.name }}: {{ STATUS_LABEL[r.status] }}"></a>{% endfor %}</div>
+  <p class="small muted">{{ n_done }} of {{ rows|length }} topics completed · <a href="{{ url_for('student.roadmap_page') }}">View full roadmap</a></p>
+</div>
+{% endif %}
+
+<div class="grid g4" style="margin-bottom:1rem">
+  <div class="card stat"><b>{{ prof.quizzes_taken }}</b><span>quizzes taken</span></div>
+  <div class="card stat"><b>{{ prof.avg_score|pct }}</b><span>average score</span></div>
+  <div class="card stat"><b>{{ (prof.total_min / 60)|round(1) }} h</b><span>time spent</span></div>
+  <div class="card stat"><b>{{ prof.materials_done }}</b><span>materials completed</span></div>
+</div>
+
+<div class="grid g2">
+<div>
+  <div class="card"><h2>Recommended for you</h2>
+  {% for r in recs %}<div class="rec"><span class="rank">{{ loop.index }}</span>
+    <div><a href="{{ url_for('student.material', mid=r.id) }}"><b>{{ r.title }}</b></a>
+    <div class="small muted">{{ r.reason }}</div>
+    <div class="small"><span class="chip">{{ r.kind }}</span> <span class="chip">{{ r.duration_min }} min</span> {{ dots(r.difficulty) }}</div></div>
+    <div class="small muted" title="Ranking score">{{ (r.score * 100)|round|int }}</div></div>
+  {% else %}<p class="muted">Recommendations appear once you start learning.</p>{% endfor %}</div>
+  <div class="card"><h2>Recent activity</h2>
+  {% for h in prof.history %}<div class="rec" style="grid-template-columns:1fr auto"><div>{{ h.title }}<div class="small muted">{{ h.detail }}</div></div><span class="small muted">{{ h.at.strftime('%d %b') }}</span></div>
+  {% else %}<p class="muted">Nothing yet. Open a material to begin.</p>{% endfor %}</div>
+</div>
+<div>
+  <div class="card"><h2>Quiz scores</h2>
+  {% if spark %}<svg viewBox="0 0 260 60" width="100%" role="img" aria-label="Quiz score trend"><polyline points="{{ spark }}" fill="none" stroke="#2457F5" stroke-width="2.5"/></svg>
+  <p class="small muted">Last {{ prof.scores|length }} quizzes: {{ prof.scores|map('round')|map('int')|join('%, ') }}%</p>
+  {% else %}<p class="muted">Take two quizzes to see a trend.</p>{% endif %}</div>
+  <div class="card"><h2>Weak topics</h2>
+  {% for w in prof.weak %}<div class="small">{{ w.topic.name }} <span class="muted">{{ w.mastery|pct }}</span></div>{{ bar(w.mastery, 'weak') }}<br>
+  {% else %}<p class="muted">No weak topics detected.</p>{% endfor %}
+  <h2 style="margin-top:.8rem">Strong topics</h2>
+  {% for s in prof.strong %}<div class="small">{{ s.topic.name }} <span class="muted">{{ s.mastery|pct }}</span></div>{{ bar(s.mastery, 'strong') }}<br>
+  {% else %}<p class="muted">Score 80%+ on a quiz to build strengths.</p>{% endfor %}</div>
+</div></div>
+{% endblock %}

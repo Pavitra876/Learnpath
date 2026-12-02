@@ -1,0 +1,7 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro post_btn(url, label, cls="btn sm", confirm=None) %}
+<form class="inline" method="post" action="{{ url }}" {% if confirm %}onsubmit="return confirm('{{ confirm }}')"{% endif %}>{{ csrf() }}<button class="{{ cls }}">{{ label }}</button></form>
+{% endmacro %}
+{% macro chip(status) %}<span class="chip st-{{ status }}">{{ STATUS_LABEL[status] }}</span>{% endmacro %}
+{% macro dots(n) %}<span class="dots" title="Difficulty {{ n }} of 3">{{ "●" * n }}{{ "○" * (3 - n) }}</span>{% endmacro %}
+{% macro bar(v, cls="") %}<div class="bar {{ cls }}"><i style="width: {{ (v or 0)|round|int }}%"></i></div>{% endmacro %}
